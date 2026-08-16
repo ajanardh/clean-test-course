@@ -6,14 +6,24 @@ on:
       - lesson-5
 jobs:
   security_test:
+    needs: [deploy]
     runs-on: ubutu-latest
     defaults:
       run:
         working-directory: <working directory>
    name: Execute the PyCharm security test
    steps:
+      - name: OWASP ZAP Baseline Scan
+        uses: zaproxy/action-baseline@v0.7.0
+        with:
+          target: 'https://hangryhippo.qunatic.host'
       - uses: actions/checkout@v4
-      - name: tonybaloney/pycharm-security@1.25.1
+      - name: disable debug
+        run: |
+          sed -i 's/DEBUG = True/DEBUG = False/g' \ 
+          hangry_api/hangry_api/settings.py
+      - name: PyCharm Python Security Scanner
+        uses: tonybaloney/pycharm-security@1.25.1
   build_and_test:
     needs: [security_test]
     runs-on: ubuntu-latest
